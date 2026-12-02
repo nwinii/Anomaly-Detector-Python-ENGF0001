@@ -13,10 +13,21 @@ def get_std(values):
     return math.sqrt(total / (len(values) - 1))  # n - 1 because this is a sample
 
 
-def calculate_baseline(samples, fields):
-    # Returns {field name: (mean, std)} for each field, from a list of TelemetryData objects
+def get_features(sample):
+    return {
+        "temp_error": sample.temperature_mean - sample.temp_setpoint,
+        "ph_error": sample.ph_mean - sample.ph_setpoint,
+        "rpm_error": sample.rpm_mean - sample.rpm_setpoint,
+        "heater_pwm": sample.heater_pwm,
+    }
+
+
+def calculate_baseline(samples):
+    # Returns {feature name: (mean, std)}, from a list of Telemetry objects
+    all_features = [get_features(sample) for sample in samples]
+
     baseline = {}
-    for field in fields:
-        values = [getattr(sample, field) for sample in samples]
-        baseline[field] = (get_mean(values), get_std(values))
+    for name in all_features[0]:
+        values = [features[name] for features in all_features]
+        baseline[name] = (get_mean(values), get_std(values))
     return baseline

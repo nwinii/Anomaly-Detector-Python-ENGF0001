@@ -73,7 +73,7 @@ class TelemetryData:
 def build_telemetry_data(data):
     # Copy the JSON data values into a telemetry data object
 
-    active_faults=data["faults"]["last_active"],
+    active_faults=data["faults"]["last_active"]
 
     return TelemetryData(
         window_start=data["window"]["start"],
@@ -110,7 +110,7 @@ def build_telemetry_data(data):
         rpm_setpoint=data["setpoints"]["rpm"],
 
         active_faults=data["faults"]["last_active"],
-        last_active_fault=active_faults[-1],
+        last_active_fault=active_faults[-1] if active_faults else None,
         fault_count=len(active_faults),
     )
 

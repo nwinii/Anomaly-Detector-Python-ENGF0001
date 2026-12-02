@@ -6,7 +6,7 @@ HISTORY_LENGTH = 300 # 300 seconds i.e. last 300 samples, around 5 minutes
 REFRESH_MS = 500
 
 PANELS = [
-    ("Temperature (C)", [("Mean", "temperature_mean"), ("Setpoint", "temperature_setpoint")]),
+    ("Temperature (C)", [("Mean", "temperature_mean"), ("Setpoint", "temp_setpoint")]),
     ("pH", [("Mean", "ph_mean"), ("Setpoint", "ph_setpoint")]),
     ("RPM", [("Mean", "rpm_mean"), ("Setpoint", "rpm_setpoint")]),
     #("Actuator PWM", [("Heater", "heater_pwm"), ("Motor", "motor_pwm"), ("Acid", "acid_pwm"), ("Base", "base_pwm")]),
@@ -53,8 +53,8 @@ def update_lines(axes, lines, history):
 
 
 def update_title(figure, latest):
-    figure.suptitle(f"Active faults: {latest.active_fault_count}   "
-                    f"Last listed: {latest.last_fault}")
+    figure.suptitle(f"Active faults: {latest.fault_count}   "
+                    f"Last listed: {latest.last_active_fault}")
 
 
 def run_dashboard(message_queue):

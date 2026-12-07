@@ -7,7 +7,7 @@ MQTT_HOST = "engf0001.cs.ucl.ac.uk"
 MQTT_PORT = 1883
 TOPIC = "bioreactor_sim/single_fault/telemetry/summary"
 
-# Paste the (mean, std) values you calculated from the nofaults stream
+# The (mean, std) values you calculated from the nofaults stream
 BASELINE = {
     "temp_error": (0.0002, 0.0145),
     "ph_error": (0.0057, 0.1390),
@@ -29,7 +29,7 @@ def main():
 
             print(f"t={sample.window_end}  {status}  score {score:5.1f}  |  "
                   f"z: temp {z_scores['temp_error']:+6.1f}  pH {z_scores['ph_error']:+6.1f}  "
-                  f"rpm {z_scores['rpm_error']:+6.1f}  |  heater {z_scores['heater_pwm']:+6.1f} "
+                  f"rpm {z_scores['rpm_error']:+6.1f}  |  heater {z_scores['heater_pwm']:+6.1f}  |  "
                   f"true faults: {sample.active_faults}")
             
             """

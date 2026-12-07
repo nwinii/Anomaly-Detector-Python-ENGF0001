@@ -19,12 +19,12 @@ def get_features(sample):
         "ph_error": sample.ph_mean - sample.ph_setpoint,
         "rpm_error": sample.rpm_mean - sample.rpm_setpoint,
         "heater_pwm": sample.heater_pwm,
-        "motor_pwm": sample.motor_pwm,
-        "acid_pwm": sample.acid_pwm,
-        "base_pwm": sample.base_pwm,
-        "heater_energy": sample.heater_energy,
-        "acid_dosing_l": sample.acid_dosing_l,
-        "base_dosing_l": sample.base_dosing_l,
+        # "motor_pwm": sample.motor_pwm,
+        # "acid_pwm": sample.acid_pwm,
+        # "base_pwm": sample.base_pwm,
+        # "heater_energy": sample.heater_energy,
+        # "acid_dosing_l": sample.acid_dosing_l,
+        # "base_dosing_l": sample.base_dosing_l,
     }
 
 

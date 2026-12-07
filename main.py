@@ -7,7 +7,13 @@ from dashboard import run_dashboard
 
 MQTT_HOST = "engf0001.cs.ucl.ac.uk"
 MQTT_PORT = 1883
-TOPIC = "bioreactor_sim/variable_setpoints/telemetry/summary"
+TOPIC = "bioreactor_sim/single_fault/telemetry/summary"
+
+"""
+temp +/- 0.5c of setpoint
+rpm +/- 20rpm of setpoint
+pH
+"""
 
 def main():
     message_queue = Queue()

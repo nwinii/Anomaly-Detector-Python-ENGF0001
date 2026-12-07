@@ -2,14 +2,25 @@ import math
 
 from baseline import get_features
 
-THRESHOLD = 4.0  # a score at or above this is an anomaly (tune this later)
+THRESHOLD = 4.0  # a score at or above this is an anomaly
+SPEC_TOLERANCE = {
+    "temp_error": 0.5,   # degrees C
+    "rpm_error": 20.0,   # RPM
+}
+
+def get_effective_std(name, sd):
+    # The trained sd, but never so small that sd errors that are still in spec range look like faults
+    if name in SPEC_TOLERANCE:
+        return max(sd, SPEC_TOLERANCE[name] / THRESHOLD)
+    return sd
 
 
 def get_z_scores(sample, baseline):
     z_scores = {}
     for name, value in get_features(sample).items():
-        mean, std = baseline[name]
-        z_scores[name] = (value - mean) / std
+        mean, sd = baseline[name]
+        sd = get_effective_std(name, sd)
+        z_scores[name] = (value - mean) / sd
     return z_scores
 
 

@@ -8,7 +8,7 @@ from mqtt_stream import connect_mqtt
 MQTT_HOST = "engf0001.cs.ucl.ac.uk"
 MQTT_PORT = 1883
 TOPIC = "bioreactor_sim/nofaults/telemetry/summary"
-TRAIN_SAMPLES = 600
+TRAIN_SAMPLES = 20 # 2 hours
 
 
 def main():

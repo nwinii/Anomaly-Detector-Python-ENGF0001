@@ -9,6 +9,7 @@ PANELS = [
     ("Temperature (C)", [("Mean", "temperature_mean"), ("Setpoint", "temp_setpoint")]),
     ("pH", [("Mean", "ph_mean"), ("Setpoint", "ph_setpoint")]),
     ("RPM", [("Mean", "rpm_mean"), ("Setpoint", "rpm_setpoint")]),
+    ("Actuator PWM", [("Heater", "heater_pwm")]),
     #("Actuator PWM", [("Heater", "heater_pwm"), ("Motor", "motor_pwm"), ("Acid", "acid_pwm"), ("Base", "base_pwm")]),
 
 ]

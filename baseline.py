@@ -5,7 +5,7 @@ def get_mean(values):
     return sum(values) / len(values)
 
 
-def get_std(values):
+def get_sd(values):
     mean = get_mean(values)
     total = 0.0
     for value in values:
@@ -35,5 +35,5 @@ def calculate_baseline(samples):
     baseline = {}
     for name in all_features[0]:
         values = [features[name] for features in all_features]
-        baseline[name] = (get_mean(values), get_std(values))
+        baseline[name] = (get_mean(values), get_sd(values))
     return baseline

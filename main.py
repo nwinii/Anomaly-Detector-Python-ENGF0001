@@ -1,5 +1,3 @@
-import matplotlib.pyplot as plt
-import paho.mqtt.client as mqtt
 from mqtt_stream import connect_mqtt
 from queue import Queue
 from dashboard import run_dashboard

@@ -6,6 +6,7 @@ THRESHOLD = 4.0  # a score at or above this is an anomaly
 SPEC_TOLERANCE = {
     "temp_error": 0.5,   # degrees C
     "rpm_error": 20.0,   # RPM
+    "ph_error": 0.5,     # pH
 }
 
 def get_effective_sd(name, sd):

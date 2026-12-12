@@ -8,7 +8,7 @@ SPEC_TOLERANCE = {
     "rpm_error": 20.0,   # RPM
 }
 
-def get_effective_std(name, sd):
+def get_effective_sd(name, sd):
     # The trained sd, but never so small that sd errors that are still in spec range look like faults
     if name in SPEC_TOLERANCE:
         return max(sd, SPEC_TOLERANCE[name] / THRESHOLD)
@@ -19,7 +19,7 @@ def get_z_scores(sample, baseline):
     z_scores = {}
     for name, value in get_features(sample).items():
         mean, sd = baseline[name]
-        sd = get_effective_std(name, sd)
+        sd = get_effective_sd(name, sd)
         z_scores[name] = (value - mean) / sd
     return z_scores
 

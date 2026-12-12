@@ -3,7 +3,7 @@ from matplotlib.animation import FuncAnimation
 from collections import deque
 
 from detect_faults import BASELINE
-from detector import THRESHOLD, get_effective_std
+from detector import THRESHOLD, get_effective_sd
 
 HISTORY_LENGTH = 300 # 300 seconds i.e. last 300 samples, around 5 minutes
 REFRESH_MS = 500
@@ -12,7 +12,7 @@ PANELS = [
     ("Temperature (C)", [("Mean", "temperature_mean"), ("Setpoint", "temp_setpoint")]),
     ("pH", [("Mean", "ph_mean"), ("Setpoint", "ph_setpoint")]),
     ("RPM", [("Mean", "rpm_mean"), ("Setpoint", "rpm_setpoint")]),
-    ("Actuator PWM", [("Heater", "heater_pwm")]),
+    ("Heater PWM", [("Heater", "heater_pwm")]),
     #("Actuator PWM", [("Heater", "heater_pwm"), ("Motor", "motor_pwm"), ("Acid", "acid_pwm"), ("Base", "base_pwm")]),
 
 ]
@@ -72,16 +72,16 @@ def update_lines(axes, lines, band_lines, history):
 
     for field, (upper, lower) in band_lines.items():
         setpoint_field, feature = BANDS[field]
-        mean, std = BASELINE[feature]
-        std = get_effective_std(feature, std)
+        mean, sd = BASELINE[feature]
+        sd = get_effective_sd(feature, sd)
 
         if setpoint_field is None:
             centres = [0.0 for item in history]
         else:
             centres = [getattr(item, setpoint_field) for item in history]
 
-        upper.set_data(times, [centre + mean + THRESHOLD * std for centre in centres])
-        lower.set_data(times, [centre + mean - THRESHOLD * std for centre in centres])
+        upper.set_data(times, [centre + mean + THRESHOLD * sd for centre in centres])
+        lower.set_data(times, [centre + mean - THRESHOLD * sd for centre in centres])
 
     for axis in axes:
         axis.relim()

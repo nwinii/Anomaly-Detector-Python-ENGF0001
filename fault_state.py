@@ -3,18 +3,20 @@
 
 STEP_SECONDS = 3        # a step is a change in temperature over this many seconds
 STEP_THRESHOLD = 2.5    # degrees C. The fault steps are around 7C, normal changes are tiny
-GRACE_SECONDS = 300     # how long the recovery period lasts after the fault clears
+GRACE_SECONDS = 120     # how long the recovery period lasts after the fault clears
 ONSET_DIRECTION = -1    # temperature drops (-1) when the fault starts and jumps up when it clears
 
 
 def new_fault_state():
+    # Start as if recovering: when the program starts the stream is often part-way through a
+    # recovery, and the step that started it was missed.
     return {
         "recent_temps": [],
         "setpoint": None,
         "cooldown": 0,           # stops one jump being counted as several steps
         "fault_active": False,   # between the onset step and the clearing step
-        "recovery_left": 0,      # seconds of recovery period remaining
-        "recovery_direction": 0, # +1 if the temperature overshoots upwards after the fault
+        "recovery_left": GRACE_SECONDS,          # seconds of recovery period remaining
+        "recovery_direction": -ONSET_DIRECTION,  # +1 if the temperature overshoots upwards after the fault
     }
 
 
@@ -55,25 +57,20 @@ def update_fault_state(state, sample):
 
 
 def mask_recovery(z_scores, state):
-    # During recovery, ignore only the temperature and heater deviations that the recovery
-    # itself causes (temperature overshooting one way, heater going the other way).
-    # Deviations the other way, such as heater_power_loss, are kept so they still alarm.
+    # During recovery, ignore the temperature and heater deviations that the recovery itself causes.
+    # Recovery looks like: the temperature overshooting, or the heater pulled well below normal
+    # (which can leave the temperature undershooting). Either way, ignore both.
+    # heater_power_loss looks different: the heater goes ABOVE normal while the temperature is
+    # not overshooting. That is not ignored, so it still alarms.
     if state["recovery_left"] == 0:
         return z_scores
 
     masked = dict(z_scores)
-    """
     direction = state["recovery_direction"]
-    if masked["temp_error"] * direction > 0:
-        masked["temp_error"] = 0.0
-    if masked["heater_pwm"] * direction < 0:
-        masked["heater_pwm"] = 0.0
-    """
-    direction = state["recovery_direction"]
-    if masked["temp_error"] * direction > 0:
-        # The temperature is still overshooting, so the heater is only reacting to that.
-        # heater_power_loss makes the temperature fall short, not overshoot.
+    temperature_overshooting = masked["temp_error"] * direction > 0
+    heater_pulled_back = masked["heater_pwm"] * direction < 0
+
+    if temperature_overshooting or heater_pulled_back:
         masked["temp_error"] = 0.0
         masked["heater_pwm"] = 0.0
-        
     return masked

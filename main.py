@@ -5,7 +5,7 @@ from dashboard import run_dashboard
 
 MQTT_HOST = "engf0001.cs.ucl.ac.uk"
 MQTT_PORT = 1883
-TOPIC = "bioreactor_sim/single_fault/telemetry/summary"
+TOPIC = "bioreactor_sim/three_faults/telemetry/summary"
 
 """
 temp +/- 0.5c of setpoint

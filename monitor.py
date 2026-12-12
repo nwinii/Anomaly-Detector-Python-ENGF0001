@@ -27,9 +27,13 @@ def check_sample(sample, scores, fault_state):
         else:
             phase = "after recovery"
         worst = max(z_scores, key=lambda name: abs(z_scores[name]))
-        false_alarm_causes[f"{phase}, {worst}"] += 1
+        false_alarm_causes[f"{phase}, {worst} z={z_scores[worst]:+.0f}, temp err {sample.temperature_mean - sample.temp_setpoint:+.1f}, dir {fault_state['recovery_direction']:+d}"] += 1
+        """
         if sum(false_alarm_causes.values()) % 100 == 0:
             print(dict(false_alarm_causes))
+        """
+        if sample.window_end % 60 == 0 and false_alarm_causes:  # once a minute
+            print("False alarm causes so far:", dict(false_alarm_causes), flush=True)
 
     update_scores(scores, alarm, sample.fault_count > 0)
     return alarm, score

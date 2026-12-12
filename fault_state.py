@@ -62,9 +62,18 @@ def mask_recovery(z_scores, state):
         return z_scores
 
     masked = dict(z_scores)
+    """
     direction = state["recovery_direction"]
     if masked["temp_error"] * direction > 0:
         masked["temp_error"] = 0.0
     if masked["heater_pwm"] * direction < 0:
         masked["heater_pwm"] = 0.0
+    """
+    direction = state["recovery_direction"]
+    if masked["temp_error"] * direction > 0:
+        # The temperature is still overshooting, so the heater is only reacting to that.
+        # heater_power_loss makes the temperature fall short, not overshoot.
+        masked["temp_error"] = 0.0
+        masked["heater_pwm"] = 0.0
+        
     return masked

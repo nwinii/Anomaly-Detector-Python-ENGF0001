@@ -4,6 +4,9 @@ from collections import deque
 
 from detect_faults import BASELINE
 from detector import THRESHOLD, get_effective_sd
+from fault_state import new_fault_state
+from monitor import check_sample
+from scoring import format_scores, new_scores
 
 HISTORY_LENGTH = 300 # 300 seconds i.e. last 300 samples, around 5 minutes
 REFRESH_MS = 500
@@ -55,10 +58,12 @@ def create_figure():
     return figure, axes, lines, band_lines
 
 
-def read_new_messages(message_queue, history):
+def read_new_messages(message_queue, history, results, scores, fault_state):
     received = False
     while not message_queue.empty():
-        history.append(message_queue.get())
+        sample = message_queue.get()
+        history.append(sample)
+        results.append(check_sample(sample, scores, fault_state))  # (alarm, score)
         received = True
     return received
 
@@ -88,19 +93,26 @@ def update_lines(axes, lines, band_lines, history):
         axis.autoscale_view(scalex = False)
 
 
-def update_title(figure, latest):
-    figure.suptitle(f"Active faults: {latest.fault_count}   "
-                    f"Last listed: {latest.last_active_fault}")
+def update_title(figure, results, scores, fault_state):
+    alarm, score = results[-1]
+    state = "ALARM" if alarm else "NORMAL"
+    colour = "red" if alarm else "black"
+    if fault_state["recovery_left"] > 0:
+        state += f" (recovering, {fault_state['recovery_left']} s left)"
+    figure.suptitle(f"{state}   score {score:.1f}\n{format_scores(scores)}", color = colour)
 
 
 def run_dashboard(message_queue):
     figure, axes, lines, band_lines = create_figure()
     history = deque(maxlen = HISTORY_LENGTH)
+    results = deque(maxlen = HISTORY_LENGTH)  # (alarm, score) for each sample in history
+    scores = new_scores()  # TP/FP/TN/FN counts for the whole run
+    fault_state = new_fault_state()
 
     def refresh(frame):
-        if read_new_messages(message_queue, history):
+        if read_new_messages(message_queue, history, results, scores, fault_state):
             update_lines(axes, lines, band_lines, history)
-            update_title(figure, history[-1])
+            update_title(figure, results, scores, fault_state)
 
     # The animation must be stored in a variable, otherwise it stops running
     animation = FuncAnimation(figure, refresh, interval = REFRESH_MS,

@@ -97,8 +97,10 @@ def update_title(figure, results, scores, fault_state):
     alarm, score = results[-1]
     state = "ALARM" if alarm else "NORMAL"
     colour = "red" if alarm else "black"
-    if fault_state["recovery_left"] > 0:
-        state += f" (recovering, {fault_state['recovery_left']} s left)"
+    if fault_state["fault_active"]:
+        state += " (temperature fault)"
+    elif fault_state["ph_active"]:
+        state += " (pH fault)"
     figure.suptitle(f"{state}   score {score:.1f}\n{format_scores(scores)}", color = colour)
 
 
